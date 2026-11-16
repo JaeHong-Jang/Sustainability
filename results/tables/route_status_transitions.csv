@@ -1,0 +1,11 @@
+region,status_google,status_glo30,n_od_pairs
+jeju,reroutable,reroutable,48
+jeju,reroutable,directed_disconnection,9
+jeju,directed_disconnection,directed_disconnection,2
+jeju,endpoint_removal,endpoint_removal,1
+daejeon,reroutable,reroutable,39
+daejeon,reroutable,endpoint_removal,8
+daejeon,reroutable,directed_disconnection,6
+daejeon,directed_disconnection,directed_disconnection,3
+daejeon,directed_disconnection,reroutable,2
+daejeon,endpoint_removal,endpoint_removal,2

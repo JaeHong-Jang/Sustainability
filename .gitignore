@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+
+# Copernicus DEM GLO-30 tiles: downloaded on demand by step 2 / step 8
+data/dem/
+
+# Google Elevation API values: cannot be redistributed (Google Maps Platform
+# Terms of Service). See 'Google elevations' in README.md.
+data/elevation/*_google.csv

@@ -1,0 +1,5 @@
+region,source,n_traversing,traversing_pct,n_reroutable,n_endpoint_removal,n_directed_disconnection,six_sample_min,six_sample_max
+jeju,google,16,26.666666666666668,57,1,2,7,20
+jeju,glo30_point,53,88.33333333333333,48,1,11,45,53
+daejeon,google,33,55.00000000000001,53,2,5,27,38
+daejeon,glo30_point,60,100.0,41,10,9,57,60

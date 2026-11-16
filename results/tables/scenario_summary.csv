@@ -1,0 +1,13 @@
+region,scenario,source,n_traversing,traversing_pct,n_reroutable,n_endpoint_removal,n_directed_disconnection
+jeju,P1,google,16,26.666666666666668,57,1,2
+jeju,P1,glo30_point,53,88.33333333333333,48,1,11
+jeju,P1,glo30_bilinear,37,61.66666666666667,54,3,3
+jeju,P2,google,2,3.3333333333333335,58,1,1
+jeju,P2,glo30_point,44,73.33333333333333,54,1,5
+jeju,P2,glo30_bilinear,16,26.666666666666668,58,1,1
+daejeon,P1,google,33,55.00000000000001,53,2,5
+daejeon,P1,glo30_point,60,100.0,41,10,9
+daejeon,P1,glo30_bilinear,57,95.0,45,6,9
+daejeon,P2,google,14,23.333333333333332,58,2,0
+daejeon,P2,glo30_point,55,91.66666666666666,54,4,2
+daejeon,P2,glo30_bilinear,45,75.0,55,3,2

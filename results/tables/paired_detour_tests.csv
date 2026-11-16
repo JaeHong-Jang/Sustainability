@@ -1,0 +1,7 @@
+region,sample,compared_source,n_pairs,n_alternative_longer,n_alternative_shorter,median_difference,p_value
+jeju,main sample,glo30_point,11,9,2,0.1255087520738396,0.0322265625
+jeju,six samples pooled,glo30_point,64,50,9,0.12715207563652742,8.975503025425351e-05
+jeju,main sample,glo30_bilinear,12,6,4,0.028073962135920505,0.400390625
+daejeon,main sample,glo30_point,19,16,1,0.15776677928957872,0.00036379617458118637
+daejeon,six samples pooled,glo30_point,108,91,14,0.1288449232025981,3.267252161622062e-13
+daejeon,main sample,glo30_bilinear,22,14,6,0.08102967027517272,0.08510319931479053

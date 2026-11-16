@@ -1,0 +1,5 @@
+region,compared_source,n_only_google,n_only_compared,p_value
+jeju,glo30_point,0,37,1.4551915228366852e-11
+jeju,glo30_bilinear,0,21,9.5367431640625e-07
+daejeon,glo30_point,0,27,1.4901161193847656e-08
+daejeon,glo30_bilinear,1,25,8.046627044677734e-07
