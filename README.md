@@ -2,138 +2,62 @@
 
 Code and data for the manuscript by JaeHong Jang, Eunjeong Ko, Jaehwan Kim and Jisup Shim.
 
-The study applies two elevation data sources (Google Elevation API and Copernicus DEM GLO-30)
-to the same OpenStreetMap pedestrian networks of Jeju and Daejeon, South Korea, screens the
-links by slope, steps and width, and compares the routes of the same origin–destination (O-D)
-pairs before and after screening.
+We compute the slope of every pedestrian link in Jeju and Daejeon, South Korea, from the Google Elevation API and from Copernicus DEM GLO-30, exclude links steeper than 8%, and compare the routes of the same 10,000 origin-destination (O-D) pairs in each region.
 
-## Quick start
+## How to run
 
-```bash
+```
 pip install -r requirements.txt
-python run_all.py --skip-maps     # steps 3-8 and the comparison with the manuscript, about 1 minute
-
-# steps 3-7 alone need only:  pip install networkx numpy pandas scipy
+python 02_elevation.py
+python 03_links.py
+...
 ```
 
-`run_all.py` without `--skip-maps` also draws Figure 2; this needs `rasterio` and downloads
-three GLO-30 tiles (about 85 MB) to `data/dem` on first use.
+We used Python 3.14. Run the scripts from this folder, in the order of their numbers. Without the Google elevations only steps 1, 2, 4, 7, 9 and 12 (Figures 4 to 6) run, but the results we got are already in `results`, so every table and figure can be checked.
 
-The last step, `check_manuscript_values.py`, compares 222 values of Tables 1–4 and Sections
-4.1–4.3 with the regenerated tables and reports any difference.
+| Script | What it does | In the paper | Not in this repository |
+|---|---|---|---|
+| `01_download_network.py` | download the OSM walking networks | Section 2.2 | |
+| `02_elevation.py` | elevation of every node | Sections 2.3, 3.1 | Google key and FABDEM tiles (optional) |
+| `03_links.py` | tags, excluded links, agreement between sources | Tables 1, 2, Section 4.1, data of Figure 4 | Google |
+| `04_od_pairs.py` | draw 10,000 O-D pairs per region | Section 3.3 | |
+| `05_routes.py` | baseline routes, route status and detours | Section 3.3, Table 5 (excluded links) | Google, FABDEM |
+| `06_all_pairs.py` | the same outcomes for all 164.5 million eligible pairs | Table 3 | Google |
+| `07_route_tables.py` | tables and tests from the results of step 5 | Tables 3, 4, 5, data of Figure 5 | |
+| `08_conditions.py` | thresholds from 4% to 16% and other rules | Table 6, Sections 4.2, 4.3, data of Figure 6 | Google |
+| `09_photo_slopes.py` | road slopes from street-level photographs | Sections 3.3, 4.4 | |
+| `10_survey.py` | comparison with surveyed elevations and photographs | Table 7, Section 4.4 | Google, FABDEM, survey data |
+| `11_probability.py` | links excluded by probability, links in the same 500 m cell share a random number | Table 6 | Google, survey data |
+| `12_figures.py` | figures | Figures 4 to 7 | Google (Figure 7 only) |
 
-> The Google elevation files (`data/elevation/*_google.csv`) are not part of the public
-> repository; see [Data](#data). Steps 3, 5 and 7 need them. Without them, `run_all.py` skips
-> those steps and works from the tables shipped in `results`: it rebuilds the summary tables
-> (step 6), compares them with the manuscript and redraws Figures 4 and 5.
+`common.py` has the network, screening and bootstrap functions, `photo.py` the slope measurement on a photograph. Figures 1 to 3 are not made by these scripts.
 
-## Folder layout
-
-```
-01_build_network.py         download the OSM pedestrian networks              (Section 2.2)
-02_extract_elevation.py     node elevations: GLO-30 point/bilinear, Google    (Sections 2.3, 3.1)
-03_link_screening.py        excluded links and agreement between the sources  (Sections 3.2, 4.1)
-04_sample_od_pairs.py       six samples of 60 O-D pairs per region            (Section 3.3)
-05_route_analysis.py        route status of every O-D pair after screening    (Section 3.3)
-06_route_summary.py         Tables 3-4, paired tests                          (Sections 4.2, 4.3)
-07_threshold_sweep.py       slope threshold varied from 4 % to 16 %           (Section 4.3)
-08_figures.py               Figures 2, 4 and 5
-check_manuscript_values.py  compare the regenerated tables with the manuscript
-run_all.py                  run steps 3-8 and the check
-
-wheelroute/                 shared code
-    config.py               paths and settings (regions, thresholds, seeds)
-    network.py              load the network, compute link slopes (Equation 1)
-    screening.py            screening rules: steps, slope, width
-    sampling.py             distance-stratified O-D sampling
-    routing.py              baseline route, route status, detour ratio (Equations 3-6)
-    stats.py                Jaccard index, Wilcoxon signed-rank and exact McNemar tests
-    dem.py                  load the GLO-30 tiles
-
-data/                       inputs (see below)
-results/                    outputs of steps 3-8
-```
-
-## Where each result comes from
-
-| Manuscript | Script | Output file |
-|---|---|---|
-| Table 1 | `03_link_screening.py` | `results/tables/table1_accessibility_tags.csv` |
-| Table 2; bilinear totals (Section 4.3) | `03_link_screening.py` | `results/tables/table2_excluded_links.csv` |
-| Links over 8 %: overlap, Jaccard index (Sections 4.1, 4.3) | `03_link_screening.py` | `results/tables/slope_agreement.csv` |
-| Disagreement by link length (Section 4.1) | `03_link_screening.py` | `results/tables/disagreement_by_length.csv` |
-| Links with both endpoints in one cell (Section 4.3) | `03_link_screening.py` | `results/tables/same_cell_links.csv` |
-| Point sampling vs bilinear interpolation (Section 4.3) | `03_link_screening.py` | `results/tables/extraction_method_difference.csv` |
-| Table 3 | `06_route_summary.py` | `results/tables/table3_rerouting.csv` |
-| Table 4 | `06_route_summary.py` | `results/tables/table4_exposure_detour.csv` |
-| Wilcoxon signed-rank tests (Sections 4.2, 4.3) | `06_route_summary.py` | `results/tables/paired_detour_tests.csv` |
-| Exact McNemar test (Section 4.3) | `06_route_summary.py` | `results/tables/traversal_mcnemar.csv` |
-| P2 and bilinear route results (Section 4.3) | `06_route_summary.py` | `results/tables/scenario_summary.csv` |
-| Figure 2 | `08_figures.py` | `results/figures/figure2_<region>.png` |
-| Figure 4 | `06_route_summary.py`, `08_figures.py` | `results/tables/route_status_transitions.csv`, `results/figures/figure4_status_change.png` |
-| Figure 5 | `07_threshold_sweep.py`, `08_figures.py` | `results/tables/threshold_sweep.csv`, `results/figures/figure5_<region>.png` |
-
-`results/route_results.csv` holds one row per O-D pair and evaluated case (1,920 rows); the
-tables of step 6 are computed from it. All six samples are evaluated for P1 with Google and
-GLO-30 point sampling; the bilinear variant and P2 are evaluated for the main sample only.
-
-Figures 1 and 3 are schematic diagrams and are not produced by code. Figures 4 and 5 are
-drawn from the same numbers as in the manuscript, but fonts and label positions may differ
-from the typeset versions. In Figure 2 the Daejeon boundary is the administrative boundary;
-for Jeju, an island, the boundary drawn is the coastline (land/sea edge of GLO-30).
+On a 24-core desktop step 6 takes about two minutes and the others a minute or less. The first time, step 2 downloads 106 MB of elevation tiles and step 9 downloads 498 photographs (263 MB).
 
 ## Data
 
-| File | Content | Source and licence |
-|---|---|---|
-| `data/network/<region>_nodes.csv` | node ID, longitude, latitude | © OpenStreetMap contributors, ODbL 1.0 |
-| `data/network/<region>_links.csv` | directed links: end nodes, length (m), OSM way ID, accessibility tags | © OpenStreetMap contributors, ODbL 1.0 |
-| `data/network/<region>_link_shapes.csv` | link geometry, used only for Figure 2 | © OpenStreetMap contributors, ODbL 1.0 |
-| `data/boundary/daejeon_boundary.geojson` | administrative boundary (OSM relation 2349984, retrieved through Nominatim), used only for Figure 2 | © OpenStreetMap contributors, ODbL 1.0 |
-| `data/elevation/<region>_glo30.csv` | GLO-30 elevation of every node (point sampling and bilinear interpolation) and the grid cell containing it | Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; https://doi.org/10.5270/ESA-c5d3d65 |
-| `data/elevation/<region>_google.csv` | Google elevation of every node | **not distributed**: Google Maps Platform Terms of Service |
-| `data/od_samples/<region>_seed<seed>.csv` | the six O-D samples (output of step 4) | generated |
-
-`<region>` is `jeju` or `daejeon`. The networks are the OSM snapshots of 31 January 2026
-(Jeju: 41,323 nodes, 117,280 directed links) and 20 March 2026 (Daejeon: 46,047 nodes,
-130,654 directed links).
-
-**Do not re-sort the node and link files.** The O-D samples are drawn by position in the node
-list, and equally long routes are resolved by link order.
-
-### Google elevations
-
-The elevations returned by the Google Elevation API cannot be redistributed. To obtain them,
-run
-
-```bash
-export GOOGLE_API_KEY=YOUR_KEY          # Windows PowerShell: $env:GOOGLE_API_KEY = "YOUR_KEY"
-python 02_extract_elevation.py --source google
-```
-
-which queries the coordinates in `data/network/<region>_nodes.csv` (rounded to six decimals,
-512 locations per request). The API reports no data version or acquisition date, so values
-retrieved now may differ from those used in the manuscript, and the Google-based results may
-then differ as well.
-
-## What can be reproduced exactly
-
-| Step | Reproducibility |
+| File | Content |
 |---|---|
-| 1. Network download | Not repeatable: OSM changes over time. The snapshots analysed are in `data/network`. |
-| 2. GLO-30 elevations | Exact: re-running the step reproduces `data/elevation/<region>_glo30.csv`. |
-| 2. Google elevations | Depends on the API at the time of the query (see above). |
-| 3–7. Analysis | Exact, given the files in `data`. The O-D samples are fixed by the seeds in `wheelroute/config.py`; step 4 stops if a newly drawn sample differs from the shipped one. |
+| `data/network` | OSM walking networks of 31 January 2026 (Jeju) and 20 March 2026 (Daejeon) |
+| `data/elevation/*_glo30.csv` | GLO-30 at each node: cell value, bilinear interpolation, and 90 m means for nine positions of the 3 x 3 window |
+| `data/elevation/*_srtm.csv` | SRTM at each node, bilinear interpolation |
+| `data/od_pairs` | the O-D pairs, and the links of their baseline routes (row numbers of the link file) |
+| `data/photos/photos.csv` | the photographs we selected, the links they show, the direction of the link relative to the camera and the camera's gravity reading |
+| `results/routes_*.csv.gz` | 5 km block, baseline length, and the status, excluded-link share and detour ratio for each elevation source, in the row order of `data/od_pairs` |
+| `results/tables`, `results/figures` | output of the scripts |
 
-"Exact" refers to the values, with the package versions in `requirements.txt`. With other
-versions the last digit of a p-value may differ (observed with SciPy 1.18), and line endings
-of the CSV files depend on the operating system.
+OSM changes every day, so step 1 writes to `data/network_today` and leaves our networks alone. Don't sort the network files, the O-D draw and the route files use row numbers.
 
-## Software
+Some inputs may not be redistributed. To run the steps that use them, put them here:
 
-Python 3.14 with the package versions in `requirements.txt`. Steps 3–7 need only `networkx`,
-`numpy`, `pandas` and `scipy`; step 8 needs `matplotlib` (and `rasterio` for Figure 2);
-step 1 needs `osmnx`, step 2 `rasterio` (and `osmnx` for the Google query).
+- Google elevations, `data/elevation/<region>_google.csv`: set `GOOGLE_API_KEY` and run `02_elevation.py`. It asks for the node coordinates of the network files, rounded to six decimals. We downloaded them on 11 March 2026 (Jeju) and 20 March 2026 (Daejeon). Google does not report a data version, so the values may have changed since then.
+- FABDEM V1-2 tiles, `data/dem`: https://doi.org/10.5523/bris.s5hqmjcdj8yo2ibzi9b4ew3sn (CC BY-NC-SA 4.0), then run `02_elevation.py`.
+- Spot heights of the national base map (1:5,000), `data/survey/<region>_spot_heights.shp` in EPSG:5179, height in the column `alpt_hg`: https://www.vworld.kr
+- High-definition road map, `data/survey/<region>_road_map/<section>/*.shp` in EPSG:5179: on application to the National Geographic Information Institute of South Korea. We used the layers A2, A3, A4, B2, B3, NT2, PW1, RM1, RM2, RS1, RS2 and RS3.
 
-The Wilcoxon signed-rank tests use `scipy.stats.wilcoxon(..., zero_method="pratt")`; the exact
-McNemar test is a two-sided binomial test on the discordant pairs.
+## Sources
+
+- Networks: © OpenStreetMap contributors, ODbL 1.0
+- Copernicus DEM GLO-30: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA, all rights reserved, https://doi.org/10.5270/ESA-c5d3d65
+- SRTM: Terrain Tiles on AWS, https://registry.opendata.aws/terrain-tiles/
+- Photographs: GOwin, Panoramax, CC BY-SA 4.0. Figure 7 is under the same license.

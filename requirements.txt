@@ -1,9 +1,12 @@
-# Versions used to produce the results in the manuscript (Python 3.14).
-# Steps 3-7 need only the first four packages.
-networkx==3.6.1
-numpy==2.4.3
-pandas==3.0.1
-scipy==1.17.1
-matplotlib==3.10.8   # step 8 (figures)
-rasterio==1.5.0      # step 2 (GLO-30 elevations) and Figure 2
-osmnx==2.1.0         # step 1 (network download) and Google elevations in step 2
+geopandas==1.2.1
+joblib==1.6.0
+matplotlib==3.11.2
+networkx==3.7
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+osmnx==2.1.0
+pandas==3.1.2
+pyproj==3.8.0
+rasterio==1.5.2
+scipy==1.18.1
+shapely==2.2.0

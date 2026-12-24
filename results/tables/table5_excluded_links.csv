@@ -1,0 +1,15 @@
+region,source,links
+jeju,google,5258
+jeju,glo30_point,11806
+jeju,glo30_bilinear,8518
+jeju,glo30_mean90,5896
+jeju,fabdem_point,7882
+jeju,fabdem_bilinear,6088
+jeju,srtm_bilinear,8162
+daejeon,google,13398
+daejeon,glo30_point,24818
+daejeon,glo30_bilinear,20998
+daejeon,glo30_mean90,14378
+daejeon,fabdem_point,13958
+daejeon,fabdem_bilinear,11796
+daejeon,srtm_bilinear,22696

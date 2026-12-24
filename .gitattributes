@@ -4,3 +4,6 @@
 *.txt text eol=lf
 *.png binary
 *.tif binary
+*.jpg binary
+*.gz  binary
+*.npz binary

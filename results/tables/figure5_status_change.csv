@@ -1,0 +1,19 @@
+google,glo30_point,pairs,region
+disconnection,disconnection,219,jeju
+disconnection,endpoint removal,51,jeju
+disconnection,reroutable,103,jeju
+endpoint removal,disconnection,29,jeju
+endpoint removal,endpoint removal,69,jeju
+endpoint removal,reroutable,29,jeju
+reroutable,disconnection,641,jeju
+reroutable,endpoint removal,280,jeju
+reroutable,reroutable,8579,jeju
+disconnection,disconnection,653,daejeon
+disconnection,endpoint removal,178,daejeon
+disconnection,reroutable,174,daejeon
+endpoint removal,disconnection,191,daejeon
+endpoint removal,endpoint removal,352,daejeon
+endpoint removal,reroutable,95,daejeon
+reroutable,disconnection,1607,daejeon
+reroutable,endpoint removal,525,daejeon
+reroutable,reroutable,6225,daejeon
